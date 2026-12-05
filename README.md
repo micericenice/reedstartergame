@@ -1,6 +1,6 @@
 # reedstartergame
 
-A turn-based terminal battle game built in both **PowerShell** and **Bash** for [Hack Club Bashed](https://hackclub.com).
+A turn-based terminal battle game built in both **PowerShell** and **Bash** for [Hack Club Bashed](https://bashed.hackclub.com).
 
 ## Features
 - Turn-based combat with Attack, Potion healing, and Run Away mechanics
