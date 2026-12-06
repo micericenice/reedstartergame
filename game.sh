@@ -1,10 +1,11 @@
-#!/usr/bin/env bash
+
 
 clear
 playerHP=100
 enemyHP=100
 potions=3
 money=20
+reward=10
 isPlaying=true
 bonusDamage=0
 enemyName="Enemy"
@@ -38,14 +39,17 @@ while [ "$isPlaying" = true ]; do
                 1)
                     enemyName="Goblin"
                     enemyHP=50
+                    reward=10
                     ;;
                 2)
                     enemyName="Orc"
                     enemyHP=100
+                    reward=25
                     ;;
                 3)
                     enemyName="Dragon"
                     enemyHP=150
+                    reward=50
                     ;;
                 *)
                     echo "Invalid choice! Defaulting to Goblin."
@@ -61,6 +65,7 @@ while [ "$isPlaying" = true ]; do
                 echo "1. Attack"
                 echo "2. Use Potion"
                 echo "3. Run"
+                echo "4. Heavy Strike (High Risk)"
 
                 read -r -p "Enter the number of your choice: " choice
 
@@ -84,6 +89,17 @@ while [ "$isPlaying" = true ]; do
                         echo "You ran away from the battle!"
                         ranAway=true
                         ;;
+                    4)
+                        roll=$(( RANDOM % 10 + 1 ))
+                        if [ "$roll" -le 6 ]; then
+                            damage=$(( (RANDOM % 10 + 10) * 2 + bonusDamage ))
+                            enemyHP=$(( enemyHP - damage ))
+                            echo "CRITICAL SMASH! You hit the $enemyName for $damage damage!"
+                        else
+                            echo "You swung too hard and MISSED!"
+                        fi
+                        ;;
+
                     *)
                         echo "Invalid choice! Please select a valid action."
                         ;;
@@ -100,14 +116,14 @@ while [ "$isPlaying" = true ]; do
             if [ "$ranAway" = true ]; then
                 echo "You escaped safely! (Balance: \$$money)"
             elif [ "$playerHP" -gt 0 ]; then
-                money=$(( money + 10 ))
-                echo "VICTORY! You defeated the $enemyName and won \$10! (Balance: \$$money)"
+                money=$(( money + reward ))
+                echo "VICTORY! You defeated the $enemyName and won \$$reward! (Balance: \$$money)"
             else
-                money=$(( money - 10 ))
+                money=$(( money - reward ))
                 if [ "$money" -lt 0 ]; then
                     money=0
                 fi
-                echo "GAME OVER! You lost \$10... (Balance: \$$money)"
+                echo "GAME OVER! You lost \$$reward... (Balance: \$$money)"
             fi
             ;;
         2)

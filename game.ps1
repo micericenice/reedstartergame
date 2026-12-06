@@ -3,6 +3,7 @@ $playerHP = 100
 $enemyHP = 100
 $potions = 3
 $money = 20
+$reward = 10
 $isPlaying = $true
 $bonusDamage = 0
 $enemyName = "Enemy"
@@ -34,19 +35,23 @@ while ($isPlaying) {
                 1 {
                     $enemyName = "Goblin"
                     $enemyHP = 50
+                    $reward = 10
                 }
                 2 {
                     $enemyName = "Orc"
                     $enemyHP = 100
+                    $reward = 25
                 }
                 3 {
                     $enemyName = "Dragon"
                     $enemyHP = 150
+                    $reward = 50
                 }
                 default {
                     Write-Host "Invalid choice! Defaulting to Goblin." -ForegroundColor Red
                     $enemyName = "Goblin"
                     $enemyHP = 50
+                    $reward = 10
                 }
             }
 
@@ -56,6 +61,7 @@ while ($isPlaying) {
                 Write-Host "1. Attack"
                 Write-Host "2. Use Potion"
                 Write-Host "3. Run"
+                Write-Host "4. Heavy Strike (High Risk)"
 
                 $choice = Read-Host "Enter the number of your choice"
 
@@ -79,6 +85,17 @@ while ($isPlaying) {
                         Write-Host "You ran away from the battle!" -ForegroundColor Red
                         $ranAway = $true
                     }
+                    4 {
+                        $roll = Get-Random -Minimum 1 -Maximum 11
+                        if ($roll -le 6) {
+                            $damage = ((Get-Random -Minimum 10 -Maximum 20) * 2) + $bonusDamage
+                            $enemyHP -= $damage
+                            Write-Host "CRITICAL SMASH! You hit the $enemyName for $damage damage!" -ForegroundColor Cyan
+                        } else {
+                            Write-Host "You swung too hard and MISSED!" -ForegroundColor DarkGray
+                        }
+                    }
+
                     default {
                         Write-Host "Invalid choice! Please select a valid action." -ForegroundColor Red
                     }
@@ -94,12 +111,12 @@ while ($isPlaying) {
             if ($ranAway) {
                 Write-Host "`nYou escaped safely! (Balance: `$$money)" -ForegroundColor Cyan
             } elseif ($playerHP -gt 0) {
-                $money += 10
-                Write-Host "`nVICTORY! You defeated the $enemyName and won `$10! (Balance: `$$money)" -ForegroundColor Green
+                $money += $reward
+                Write-Host "`nVICTORY! You defeated the $enemyName and won `$$reward! (Balance: `$$money)" -ForegroundColor Green
             } else {
-                $money -= 10
+                $money -= $reward
                 if ($money -lt 0) { $money = 0 }
-                Write-Host "`nGAME OVER! You lost `$10... (Balance: `$$money)" -ForegroundColor Red
+                Write-Host "`nGAME OVER! You lost `$(Get-Variable -Name reward -ValueOnly)... (Balance: `$$money)" -ForegroundColor Red
             }
         }
         "2" {
