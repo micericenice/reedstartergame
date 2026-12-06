@@ -4,59 +4,138 @@ clear
 playerHP=100
 enemyHP=100
 potions=3
+money=20
+isPlaying=true
+bonusDamage=0
+enemyName="Enemy"
 ranAway=false
 
-echo "Reed Battle Start!"
+echo "==============================="
+echo "  Welcome to Reed Battle Game! "
+echo "==============================="
 
-while [ "$playerHP" -gt 0 ] && [ "$enemyHP" -gt 0 ] && [ "$ranAway" = false ]; do
+while [ "$isPlaying" = true ]; do
     echo ""
-    echo "Your HP: $playerHP"
-    echo "Enemy HP: $enemyHP"
-    echo "Potions left: $potions"
-    echo "Choose your action:"
-    echo "1. Attack"
-    echo "2. Use Potion"
-    echo "3. Run Away"
+    echo "=== MAIN MENU (Balance: \$$money | Potions: $potions | Bonus Dmg: +$bonusDamage) ==="
+    echo "1. Battle an Opponent"
+    echo "2. Visit Shop"
+    echo "3. Quit Game"
+    read -r -p "Choose an option (1-3): " menuChoice
 
-    read -r -p "Enter the number of your choice: " choice
-
-    case "$choice" in
+    case "$menuChoice" in
         1)
-            playerDamage=$(( RANDOM % 11 + 10 ))
-            enemyHP=$(( enemyHP - playerDamage ))
-            echo "You attacked the enemy for $playerDamage damage!"
+            playerHP=100
+            ranAway=false
+
+            echo ""
+            echo "Choose your opponent:"
+            echo "1. Goblin (Easy)"
+            echo "2. Orc (Medium)"
+            echo "3. Dragon (Hard)"
+            read -r -p "Enter the number of your choice (1-3): " enemyChoice
+
+            case "$enemyChoice" in
+                1)
+                    enemyName="Goblin"
+                    enemyHP=50
+                    ;;
+                2)
+                    enemyName="Orc"
+                    enemyHP=100
+                    ;;
+                3)
+                    enemyName="Dragon"
+                    enemyHP=150
+                    ;;
+                *)
+                    echo "Invalid choice! Defaulting to Goblin."
+                    enemyName="Goblin"
+                    enemyHP=50
+                    ;;
+            esac
+
+            while [ "$playerHP" -gt 0 ] && [ "$enemyHP" -gt 0 ] && [ "$ranAway" = false ]; do
+                echo ""
+                echo "Your HP: $playerHP | Enemy HP: $enemyHP | Potions: $potions"
+                echo "Choose your action:"
+                echo "1. Attack"
+                echo "2. Use Potion"
+                echo "3. Run"
+
+                read -r -p "Enter the number of your choice: " choice
+
+                case "$choice" in
+                    1)
+                        damage=$(( RANDOM % 10 + 10 + bonusDamage ))
+                        enemyHP=$(( enemyHP - damage ))
+                        echo "You attacked the $enemyName for $damage damage!"
+                        ;;
+                    2)
+                        if [ "$potions" -gt 0 ]; then
+                            heal=$(( RANDOM % 10 + 15 ))
+                            playerHP=$(( playerHP + heal ))
+                            potions=$(( potions - 1 ))
+                            echo "You used a potion and healed for $heal HP!"
+                        else
+                            echo "You have no potions left!"
+                        fi
+                        ;;
+                    3)
+                        echo "You ran away from the battle!"
+                        ranAway=true
+                        ;;
+                    *)
+                        echo "Invalid choice! Please select a valid action."
+                        ;;
+                esac
+
+                if [ "$enemyHP" -gt 0 ] && [ "$ranAway" = false ]; then
+                    enemyDamage=$(( RANDOM % 10 + 5 ))
+                    playerHP=$(( playerHP - enemyDamage ))
+                    echo "The enemy attacked you for $enemyDamage damage!"
+                fi
+            done
+
+            echo ""
+            if [ "$ranAway" = true ]; then
+                echo "You escaped safely! (Balance: \$$money)"
+            elif [ "$playerHP" -gt 0 ]; then
+                money=$(( money + 10 ))
+                echo "VICTORY! You defeated the $enemyName and won \$10! (Balance: \$$money)"
+            else
+                money=$(( money - 10 ))
+                if [ "$money" -lt 0 ]; then
+                    money=0
+                fi
+                echo "GAME OVER! You lost \$10... (Balance: \$$money)"
+            fi
             ;;
         2)
-            if [ "$potions" -gt 0 ]; then
-                healAmount=$(( RANDOM % 11 + 15 ))
-                playerHP=$(( playerHP + healAmount ))
-                potions=$(( potions - 1 ))
-                echo "You used a potion and healed for $healAmount HP!"
-            else
-                echo "You have no potions left!"
+            echo ""
+            echo "--- ITEM SHOP (Balance: \$$money) ---"
+            echo "1. Health Potion (+1 Potion) - \$10"
+            echo "2. Sharpened Sword (+4 Attack Damage) - \$15"
+            echo "3. Leave Shop"
+            read -r -p "What would you like to buy? " shopChoice
+
+            if [ "$shopChoice" = "1" ] && [ "$money" -ge 10 ]; then
+                money=$(( money - 10 ))
+                potions=$(( potions + 1 ))
+                echo "Bought a Health Potion!"
+            elif [ "$shopChoice" = "2" ] && [ "$money" -ge 15 ]; then
+                money=$(( money - 15 ))
+                bonusDamage=$(( bonusDamage + 4 ))
+                echo "Upgraded your sword (+4 damage)!"
+            elif [ "$shopChoice" = "1" ] || [ "$shopChoice" = "2" ]; then
+                echo "Not enough money!"
             fi
             ;;
         3)
-            echo "You ran away from the battle!"
-            ranAway=true
+            echo "Thanks for playing! Final Balance: \$$money"
+            isPlaying=false
             ;;
         *)
-            echo "Invalid choice! Please select 1, 2, or 3."
+            echo "Invalid choice! Pick 1, 2, or 3."
             ;;
     esac
-
-    if [ "$enemyHP" -gt 0 ] && [ "$ranAway" = false ]; then
-        enemyDamage=$(( RANDOM % 8 + 8 ))
-        playerHP=$(( playerHP - enemyDamage ))
-        echo "The enemy attacked you for $enemyDamage damage!"
-    fi
 done
-
-echo ""
-if [ "$ranAway" = true ]; then
-    echo "You escaped safely!"
-elif [ "$playerHP" -gt 0 ]; then
-    echo "VICTORY! You defeated the enemy!"
-else
-    echo "GAME OVER! You were defeated."
-fi
