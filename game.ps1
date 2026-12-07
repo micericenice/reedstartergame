@@ -18,7 +18,8 @@ while ($isPlaying) {
     Write-Host "1. Battle an Opponent"
     Write-Host "2. Visit Shop"
     Write-Host "3. Quit Game"
-    $menuChoice = Read-Host "Choose an option (1-3)"
+    Write-Host "4. Story Mode (5 Chapters)"
+    $menuChoice = Read-Host "Choose an option (1-4)"
 
     switch ($menuChoice) {
         "1" {
@@ -95,7 +96,6 @@ while ($isPlaying) {
                             Write-Host "You swung too hard and MISSED!" -ForegroundColor DarkGray
                         }
                     }
-
                     default {
                         Write-Host "Invalid choice! Please select a valid action." -ForegroundColor Red
                     }
@@ -116,7 +116,7 @@ while ($isPlaying) {
             } else {
                 $money -= $reward
                 if ($money -lt 0) { $money = 0 }
-                Write-Host "`nGAME OVER! You lost `$(Get-Variable -Name reward -ValueOnly)... (Balance: `$$money)" -ForegroundColor Red
+                Write-Host "`nGAME OVER! You lost `$$reward... (Balance: `$$money)" -ForegroundColor Red
             }
         }
         "2" {
@@ -142,8 +142,16 @@ while ($isPlaying) {
             Write-Host "Thanks for playing! Final Balance: `$$money" -ForegroundColor Yellow
             $isPlaying = $false
         }
+        "4" {
+            if (Test-Path ".\story.ps1") {
+                & .\story.ps1
+            } else {
+                Write-Host "story.ps1 not found in this folder!" -ForegroundColor Red
+            }
+        }
         default {
-            Write-Host "Invalid choice! Pick 1, 2, or 3." -ForegroundColor Red
+            Write-Host "Invalid choice! Pick 1, 2, 3, or 4." -ForegroundColor Red
         }
     }
 }
+
