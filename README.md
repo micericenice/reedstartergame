@@ -1,26 +1,38 @@
 # reedstartergame
 
-A turn-based terminal battle game built in both **PowerShell** and **Bash** for [Hack Club Bashed](https://bashed.hackclub.com).
+A turn-based terminal RPG built in **PowerShell** and **Bash** for Hack Club Bashed, featuring both an endless Arena Mode and a 5-chapter Story Campaign.
 
 ## Features
-- Turn-based combat with Attack, Potion healing, and Run Away mechanics
-- Cross-platform support for Windows (PowerShell) and macOS/Linux (Bash)
+
+- **Arena Mode (`game.ps1` / `game.sh`):** Battle Goblins, Orcs, and Dragons with scaled `$10` / `$25` / `$50` payouts.
+- **Classic Story Campaign (`story.ps1`):** Play through 5 chapters (*Grassy Woodlands* to *Mount Terminizer*) with color-coded dialogue cutscenes, unique bosses, and a Traveling Merchant.
+- **Turn-Based Combat & Shop:** Use standard Attacks, high-risk Heavy Strikes, and Health Potions, and spend earned cash on permanent sword and Max HP upgrades.
+- **Auto-Save & Checkpoints:** Automatically saves Arena stats (`save.json`) and Story Mode chapter checkpoints (`story_save.json`) locally inside the game folder.
 
 ## How to Play
 
 ### Windows (PowerShell)
-1. Clone this repository or download `game.ps1`.
-2. Open PowerShell in the project folder.
-3. Run the game:
+
+1. Clone this repository or download the latest release files:
+   ```powershell
+   git clone https://github.com/micericenice/reedstartergame.git
+   cd reedstartergame
+   ```
+2. Launch the Main Menu (includes Arena Mode, Shop, and Story Mode):
    ```powershell
    .\game.ps1
    ```
-   *(If Windows blocks local scripts, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` first.)*
+   *(Or jump straight into the 5-chapter campaign with `.\story.ps1`.)*
+3. *(If Windows blocks local scripts, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` first.)*
 
 ### macOS / Linux / Git Bash (Shell)
-1. Clone this repository or download `game.sh`.
-2. Open your terminal in the project folder.
-3. Make the script executable and run it:
+
+1. Clone this repository or download `game.sh`:
+   ```bash
+   git clone https://github.com/micericenice/reedstartergame.git
+   cd reedstartergame
+   ```
+2. Make the script executable and run Arena Mode:
    ```bash
    chmod +x game.sh
    ./game.sh
