@@ -1,4 +1,13 @@
 Clear-Host
+
+function Save-Game {
+    @{
+        Money = $money
+        Potions = $potions
+        BonusDamage = $bonusDamage
+    } | ConvertTo-Json | Set-Content ".\save.json"
+}
+
 $playerHP = 100
 $enemyHP = 100
 $potions = 3
@@ -8,6 +17,14 @@ $isPlaying = $true
 $bonusDamage = 0
 $enemyName = "Enemy"
 $ranAway = $false
+
+if (Test-Path ".\save.json") {
+    $loaded = Get-Content ".\save.json" | ConvertFrom-Json
+    $money = $loaded.Money
+    $potions = $loaded.Potions
+    $bonusDamage = $loaded.BonusDamage
+    Write-Host "Loaded saved progress! (Balance: `$$money)" -ForegroundColor Cyan
+}
 
 Write-Host "===============================" -ForegroundColor Cyan
 Write-Host   "Welcome to Reed Battle Game!"  -ForegroundColor Yellow
@@ -19,7 +36,8 @@ while ($isPlaying) {
     Write-Host "2. Visit Shop"
     Write-Host "3. Quit Game"
     Write-Host "4. Story Mode (5 Chapters)"
-    $menuChoice = Read-Host "Choose an option (1-4)"
+    Write-Host "5. Reset Save Data"
+    $menuChoice = Read-Host "Choose an option (1-5)"
 
     switch ($menuChoice) {
         "1" {
@@ -118,6 +136,8 @@ while ($isPlaying) {
                 if ($money -lt 0) { $money = 0 }
                 Write-Host "`nGAME OVER! You lost `$$reward... (Balance: `$$money)" -ForegroundColor Red
             }
+
+            Save-Game
         }
         "2" {
             Write-Host "`n--- ITEM SHOP (Balance: `$$money) ---" -ForegroundColor Yellow
@@ -137,6 +157,8 @@ while ($isPlaying) {
             } elseif ($shopChoice -eq "1" -or $shopChoice -eq "2") {
                 Write-Host "Not enough money!" -ForegroundColor Red
             }
+
+            Save-Game
         }
         "3" {
             Write-Host "Thanks for playing! Final Balance: `$$money" -ForegroundColor Yellow
@@ -149,9 +171,15 @@ while ($isPlaying) {
                 Write-Host "story.ps1 not found in this folder!" -ForegroundColor Red
             }
         }
+        "5" {
+            Remove-Item ".\save.json" -ErrorAction SilentlyContinue
+            $money = 20
+            $potions = 3
+            $bonusDamage = 0
+            Write-Host "Save data reset to defaults!" -ForegroundColor Yellow
+        }
         default {
-            Write-Host "Invalid choice! Pick 1, 2, 3, or 4." -ForegroundColor Red
+            Write-Host "Invalid choice! Pick 1, 2, 3, 4, or 5." -ForegroundColor Red
         }
     }
 }
-

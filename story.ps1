@@ -6,6 +6,23 @@ $money = 20
 $bonusDamage = 0
 $gameOver = $false
 
+$startChapter = 1
+
+if (Test-Path ".\story_save.json") {
+    $saved = Get-Content ".\story_save.json" | ConvertFrom-Json
+    $resume = Read-Host "Found Story Checkpoint at Chapter $($saved.Chapter)! Continue? (Y/N)"
+    if ($resume -eq "Y" -or $resume -eq "y") {
+        $startChapter = $saved.Chapter
+        $maxHP = $saved.MaxHP
+        $playerHP = $saved.MaxHP
+        $potions = $saved.Potions
+        $money = $saved.Money
+        $bonusDamage = $saved.BonusDamage
+        Write-Host "Resuming from Chapter $startChapter!" -ForegroundColor Cyan
+    }
+}
+
+
 function Show-Cutscene ($lines) {
     Write-Host ""
     foreach ($line in $lines) {
@@ -240,6 +257,7 @@ $chapters = @(
 
 foreach ($chapter in $chapters) {
     if ($gameOver) { break }
+    if ($chapter.Num -lt $startChapter) { continue }
 
     Write-Host "`n--- CHAPTER $($chapter.Num): $($chapter.Title) ---" -ForegroundColor Cyan
 
@@ -331,11 +349,21 @@ foreach ($chapter in $chapters) {
                     Write-Host "Not enough money or invalid choice!" -ForegroundColor Red
                 }
             }
+
+            @{
+                Chapter = $chapter.Num + 1
+                MaxHP = $maxHP
+                Potions = $potions
+                Money = $money
+                BonusDamage = $bonusDamage
+            } | ConvertTo-Json | Set-Content ".\story_save.json"
+            Write-Host "Checkpoint saved for Chapter $($chapter.Num + 1)!"
         }
     }
 }
 
 if (-not $gameOver) {
+    Remove-Item ".\story_save.json" -ErrorAction SilentlyContinue
     Write-Host "`n=========================================" -ForegroundColor Yellow
     Write-Host "  CONGRATULATIONS! YOU FINISHED CLASSIC STORY!" -ForegroundColor Green
     Write-Host "  Final Balance: `$$money | Max HP: $maxHP " -ForegroundColor Cyan
