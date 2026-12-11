@@ -1,6 +1,6 @@
 # reedstartergame
 
-A turn-based terminal RPG built in **PowerShell** and **Bash** for Hack Club Bashed, featuring both an endless Arena Mode and a 5-chapter Story Campaign.
+A turn-based terminal RPG built in **PowerShell** and **Bash** for [Hack Club Bashed](https://bashed.hackclub.com), featuring both an endless Arena Mode and a 5-chapter Story Campaign.
 
 ## Features
 
@@ -37,4 +37,3 @@ A turn-based terminal RPG built in **PowerShell** and **Bash** for Hack Club Bas
    chmod +x game.sh
    ./game.sh
    ```
-   *(Or jump straight into the 5-chapter campaign with `chmod +x story.sh && ./story.sh`.)*
